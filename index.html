@@ -1,0 +1,283 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ahorcado: El Ingeniero</title>
+    <!-- Script Externo Solicitado -->
+    <script src="https://pl29235810.profitablecpmratenetwork.com/34/46/83/344683d6a08dfb0f61731495e8dcb990.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --accent: #38bdf8;
+            --error: #ef4444;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: 'JetBrains+Mono', monospace;
+            background-color: var(--bg-color);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        .hangman-svg {
+            width: 200px;
+            height: 200px;
+            stroke: var(--accent);
+            stroke-width: 4;
+            fill: none;
+            stroke-linecap: round;
+        }
+
+        .key-btn {
+            transition: all 0.1s ease;
+            user-select: none;
+        }
+
+        .key-btn:active {
+            transform: scale(0.9);
+        }
+
+        .key-btn.used {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .letter-slot {
+            border-bottom: 3px solid rgba(56, 189, 248, 0.3);
+            width: 2rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 0.25rem;
+            height: 2.5rem;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-error {
+            animation: shake 0.2s ease-in-out;
+            color: var(--error);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex flex-col items-center">
+
+    <div class="max-w-2xl w-full">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl font-bold text-sky-400 mb-1">ELECTRO-HANGMAN</h1>
+            <p class="text-slate-400">Evita el cortocircuito adivinando el componente</p>
+        </header>
+
+        <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 shadow-2xl flex flex-col items-center">
+            
+            <!-- Dibujo del Ahorcado (Circuito) -->
+            <div class="mb-8">
+                <svg class="hangman-svg" viewBox="0 0 100 100">
+                    <!-- Base (Siempre visible) -->
+                    <path d="M20 90 L80 90 M30 90 L30 10 L70 10 L70 20" stroke-opacity="0.2" />
+                    
+                    <!-- Partes del error -->
+                    <path id="part-1" class="hidden" d="M20 90 L80 90" /> <!-- Base fuerte -->
+                    <path id="part-2" class="hidden" d="M30 90 L30 10" /> <!-- Poste -->
+                    <path id="part-3" class="hidden" d="M30 10 L70 10" /> <!-- Brazo -->
+                    <path id="part-4" class="hidden" d="M70 10 L70 20" /> <!-- Cuerda/Cable -->
+                    <circle id="part-5" class="hidden" cx="70" cy="30" r="10" /> <!-- Cabeza -->
+                    <path id="part-6" class="hidden" d="M70 40 L70 70" /> <!-- Cuerpo -->
+                    <path id="part-7" class="hidden" d="M70 50 L55 40" /> <!-- Brazo L -->
+                    <path id="part-8" class="hidden" d="M70 50 L85 40" /> <!-- Brazo R -->
+                    <path id="part-9" class="hidden" d="M70 70 L55 85" /> <!-- Pierna L -->
+                    <path id="part-10" class="hidden" d="M70 70 L85 85" /> <!-- Pierna R -->
+                    
+                    <!-- Efecto de chispas (Final) -->
+                    <g id="sparks" class="hidden">
+                        <line x1="70" y1="30" x2="60" y2="20" stroke="#fbbf24" />
+                        <line x1="70" y1="30" x2="80" y2="20" stroke="#fbbf24" />
+                        <line x1="70" y1="30" x2="70" y2="15" stroke="#fbbf24" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Espacios de la palabra -->
+            <div id="word-display" class="flex flex-wrap justify-center mb-10">
+                <!-- Generado por JS -->
+            </div>
+
+            <!-- Teclado Virtual -->
+            <div id="keyboard" class="grid grid-cols-7 sm:grid-cols-9 gap-2 w-full">
+                <!-- Generado por JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between w-full items-center">
+                <div class="text-slate-400">Errores: <span id="error-count" class="text-error font-bold">0/10</span></div>
+                <button id="reset-btn" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg transition-colors font-bold text-sm">
+                    Nuevo Término
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resultado -->
+    <div id="result-modal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-800 p-8 rounded-2xl border-2 max-w-sm w-full text-center" id="modal-content">
+            <div id="result-icon" class="text-6xl mb-4"></div>
+            <h2 id="result-title" class="text-3xl font-bold text-white mb-2"></h2>
+            <p id="result-text" class="text-slate-400 mb-2"></p>
+            <p id="reveal-word" class="text-sky-400 font-bold mb-6 text-xl tracking-widest"></p>
+            <button onclick="location.reload()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl transition-all">
+                Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const WORDS = [
+            "RESISTENCIA", "CAPACITOR", "TRANSISTOR", "DIODO", "INDUCTOR", 
+            "CIRCUITO", "VOLTAJE", "CORRIENTE", "POTENCIA", "FRECUENCIA", 
+            "OSCILOSCOPIO", "MICROCONTROLADOR", "PROTOBOARD", "MULTIMETRO", 
+            "ESTAÑO", "FUSIBLE", "RELEVADOR", "SOLENOIDE", "IMPERANCIA", "CONDUCTOR"
+        ];
+
+        let selectedWord = "";
+        let guessedLetters = new Set();
+        let errors = 0;
+        const MAX_ERRORS = 10;
+
+        function initGame() {
+            selectedWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+            guessedLetters.clear();
+            errors = 0;
+            
+            updateDisplay();
+            createKeyboard();
+            resetHangman();
+            
+            document.getElementById('error-count').textContent = `0/${MAX_ERRORS}`;
+            document.getElementById('error-count').className = 'text-error font-bold';
+        }
+
+        function createKeyboard() {
+            const kb = document.getElementById('keyboard');
+            kb.innerHTML = '';
+            const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+            
+            letters.split('').forEach(l => {
+                const btn = document.createElement('button');
+                btn.className = 'key-btn bg-slate-700 hover:bg-sky-600 py-3 rounded-lg font-bold text-sm';
+                btn.textContent = l;
+                btn.id = `key-${l}`;
+                btn.onclick = () => handleGuess(l);
+                kb.appendChild(btn);
+            });
+        }
+
+        function updateDisplay() {
+            const display = document.getElementById('word-display');
+            display.innerHTML = '';
+            
+            selectedWord.split('').forEach(letter => {
+                const slot = document.createElement('div');
+                slot.className = 'letter-slot';
+                if (guessedLetters.has(letter)) {
+                    slot.textContent = letter;
+                    slot.classList.add('text-sky-400');
+                }
+                display.appendChild(slot);
+            });
+        }
+
+        function handleGuess(letter) {
+            if (guessedLetters.has(letter) || errors >= MAX_ERRORS) return;
+
+            const keyBtn = document.getElementById(`key-${letter}`);
+            keyBtn.classList.add('used');
+            guessedLetters.add(letter);
+
+            if (selectedWord.includes(letter)) {
+                keyBtn.classList.add('bg-green-600', 'text-white');
+                updateDisplay();
+                checkWin();
+            } else {
+                keyBtn.classList.add('bg-red-900', 'text-white');
+                errors++;
+                updateHangman();
+                document.getElementById('error-count').textContent = `${errors}/${MAX_ERRORS}`;
+                document.getElementById('word-display').classList.add('animate-error');
+                setTimeout(() => {
+                    document.getElementById('word-display').classList.remove('animate-error');
+                }, 200);
+                checkLoss();
+            }
+        }
+
+        function updateHangman() {
+            const part = document.getElementById(`part-${errors}`);
+            if (part) {
+                part.classList.remove('hidden');
+            }
+            if (errors === MAX_ERRORS) {
+                document.getElementById('sparks').classList.remove('hidden');
+            }
+        }
+
+        function resetHangman() {
+            for (let i = 1; i <= MAX_ERRORS; i++) {
+                document.getElementById(`part-${i}`).classList.add('hidden');
+            }
+            document.getElementById('sparks').classList.add('hidden');
+        }
+
+        function checkWin() {
+            const isWin = selectedWord.split('').every(l => guessedLetters.has(l));
+            if (isWin) {
+                showModal("¡CIRCUITO SEGURO!", "Has salvado el componente correctamente.", "🏆", "border-success");
+            }
+        }
+
+        function checkLoss() {
+            if (errors >= MAX_ERRORS) {
+                showModal("¡CORTOCIRCUITO!", "El componente se ha quemado.", "💥", "border-error");
+            }
+        }
+
+        function showModal(title, text, icon, borderClass) {
+            document.getElementById('result-title').textContent = title;
+            document.getElementById('result-text').textContent = text;
+            document.getElementById('result-icon').textContent = icon;
+            document.getElementById('reveal-word').textContent = selectedWord;
+            document.getElementById('modal-content').classList.add(borderClass);
+            
+            setTimeout(() => {
+                const modal = document.getElementById('result-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }, 600);
+        }
+
+        // Soporte para teclado físico
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (/^[A-ZÑ]$/.test(key)) {
+                handleGuess(key);
+            }
+        });
+
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            if(confirm('¿Reiniciar con una nueva palabra?')) initGame();
+        });
+
+        initGame();
+    </script>
+</body>
+</html>
+
+```
